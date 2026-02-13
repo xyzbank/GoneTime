@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineWorld – твой Minecraft 1.16.5</title>
+    <!-- Pixelify шрифт + Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 5 -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Анимированный Minecraft-фон: травяной блок + камень + облака */
+        body {
+            font-family: 'Roboto', sans-serif;
+            color: #f0f5fa;
+            line-height: 1.6;
+            background-color: #1a2a3a;
+            background-image: 
+                /* Трава (верхний слой) */
+                repeating-linear-gradient(0deg, 
+                    rgba(107, 140, 70, 0.25) 0px, 
+                    rgba(70, 100, 40, 0.25) 2px, 
+                    transparent 2px, 
+                    transparent 4px),
+                /* Камень (шум) */
+                repeating-linear-gradient(45deg, 
+                    rgba(120, 120, 120, 0.15) 0px, 
+                    rgba(120, 120, 120, 0.15) 2px, 
+                    transparent 2px, 
+                    transparent 8px),
+                /* Текстура земли (тёмные пятна) */
+                radial-gradient(circle at 10% 30%, rgba(60, 50, 30, 0.2) 0%, transparent 15%),
+                radial-gradient(circle at 90% 70%, rgba(40, 50, 20, 0.3) 0%, transparent 20%),
+                /* Облака (анимация) */
+                linear-gradient(0deg, transparent 70%, rgba(255,255,240,0.03) 70%);
+            background-size: 64px 64px, 32px 32px, 100% 100%, 100% 100%, 400% 100%;
+            background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+            animation: moveClouds 180s linear infinite;
+            position: relative;
+        }
+
+        /* Дополнительный слой с "кубиками" через псевдоэлемент */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.1"><rect x="10" y="10" width="15" height="15" fill="%234b7b3a"/><rect x="40" y="30" width="15" height="15" fill="%238b5a2b"/><rect x="70" y="60" width="15" height="15" fill="%23777777"/><rect x="20" y="70" width="15" height="15" fill="%233f5e2f"/></svg>');
+            background-size: 120px 120px;
+            pointer-events: none;
+            z-index: -1;
+            animation: floatBlocks 20s ease-in-out infinite;
+        }
+
+        @keyframes moveClouds {
+            0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+            100% { background-position: 0 0, 0 0, 0 0, 0 0, 200% 0; }
+        }
+
+        @keyframes floatBlocks {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(0.5deg); }
+            75% { transform: translateY(5px) rotate(-0.5deg); }
+        }
+
+        /* Контейнер с полупрозрачным фоном для читаемости */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Стеклянная шапка */
+        .header {
+            background: rgba(10, 20, 30, 0.8);
+            backdrop-filter: blur(6px);
+            border-bottom: 4px solid #6b9e4a;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-family: 'Pixelify Sans', cursive;
+            font-size: 2.2rem;
+            color: #d4f0b0;
+            text-shadow: 3px 3px 0 #2a5a2a, 5px 5px 0 #0a1f0a;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            font-size: 1.2rem;
+            color: #a0c0f0;
+            background: #1e3a3f;
+            padding: 4px 12px;
+            border-radius: 30px;
+            border: 1px solid #7ba07b;
+        }
+
+        .server-ip {
+            background: #2c3e4e;
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 2px solid #7ba07b;
+            font-weight: bold;
+            font-size: 1.4rem;
+            box-shadow: inset 0 2px 5px #0a1f1f, 0 4px 0 #1f3a2a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .server-ip i {
+            color: #ffd966;
+        }
+
+        .copy-btn {
+            background: #3f6a4f;
+            border: none;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Pixelify Sans', cursive;
+            font-size: 1.1rem;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #1f3a2a;
+        }
+
+        .copy-btn:hover {
+            background: #5b8c6f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #1f3a2a;
+        }
+
+        /* Hero секция */
+        .hero {
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-family: 'Pixelify Sans', cursive;
+            font-size: 3.5rem;
+            text-shadow: 4px 4px 0 #1f3f1f, 7px 7px 0 #0b1b0b;
+            margin-bottom: 20px;
+            color: #f0f9d0;
+        }
+
+        .hero .badge {
+            background: #3f6a4f;
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            border: 3px solid #b0d080;
+            box-shadow: 0 8px 0 #1e3a1e;
+        }
+
+        .hero .badge i {
+            color: #ffb347;
+        }
+
+        /* карточки */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .card {
+            background: rgba(20, 35, 45, 0.8);
+            backdrop-filter: blur(5px);
+            border: 3px solid #6b8c5c;
+            border-radius: 35px;
+            padding: 30px 20px;
+            box-shadow: 0 15px 0 #1d351d, 0 10px 25px black;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 0 #1d351d, 0 15px 30px black;
+        }
+
+        .card i {
+            font-size: 3.5rem;
+            color: #ffdb7e;
+            text-shadow: 3px 3px 0 #8b5e3c;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            font-family: 'Pixelify Sans', cursive;
+            font-size: 2rem;
+            color: #c8e7b0;
+            border-bottom: 2px dashed #6b9e4a;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card p {
+            font-size: 1.1rem;
+            color: #d0ddee;
+        }
+
+        .card .btn {
+            margin-top: 20px;
+            display: inline-block;
+            background: #6b9e4a;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #2a5a2a;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .card .btn:hover {
+            background: #7fb866;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #2a5a2a;
+        }
+
+        /* секция доната */
+        .donate-highlight {
+            background: rgba(40, 30, 20, 0.8);
+            backdrop-filter: blur(5px);
+            border: 4px solid #f5c542;
+            border-radius: 60px;
+            padding: 40px 30px;
+            margin: 40px 0;
+            box-shadow: 0 20px 0 #7f5f2f, 0 0 30px #ffdb7e;
+            text-align: center;
+        }
+
+        .donate-highlight i {
+            font-size: 4rem;
+            color: gold;
+            filter: drop-shadow(0 0 10px orange);
+        }
+
+        .donate-highlight h3 {
+            font-family: 'Pixelify Sans', cursive;
+            font-size: 3rem;
+            color: #ffdb8e;
+        }
+
+        .github-block {
+            background: #1d2b36;
+            border-radius: 40px;
+            padding: 30px;
+            border: 3px solid #6e9ac0;
+            box-shadow: 0 12px 0 #1f3f5f;
+            margin: 40px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .github-block i {
+            font-size: 4rem;
+            color: #ddd;
+        }
+
+        .github-block a {
+            color: #b3e0ff;
+            font-size: 1.7rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-bottom: 3px dotted #6e9ac0;
+        }
+
+        .github-block a:hover {
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            font-size: 1.2rem;
+            color: #aabbcc;
+            border-top: 3px solid #3f5e3f;
+            margin-top: 40px;
+        }
+
+        /* мобилки */
+        @media (max-width: 600px) {
+            .hero h2 { font-size: 2.5rem; }
+            .logo h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- шапка -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <h1>⛏️ MineWorld <span>1.16.5</span></h1>
+            </div>
+            <div class="server-ip">
+                <i class="fas fa-server"></i> play.mineworld.ru
+                <button class="copy-btn" onclick="copyIP()"><i class="far fa-copy"></i> IP</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- герой -->
+        <section class="hero">
+            <h2>⚡ ПРИСОЕДИНЯЙСЯ! ⚡</h2>
+            <div class="badge">
+                <i class="fas fa-crown"></i> ЛУЧШИЙ СЕРВЕР 1.16.5 <i class="fas fa-crown"></i>
+            </div>
+        </section>
+
+        <!-- карточки особенностей -->
+        <div class="cards">
+            <!-- Версия -->
+            <div class="card">
+                <i class="fas fa-cube"></i>
+                <h3>Версия 1.16.5</h3>
+                <p>Стабильная и любимая версия. Оптимизация, анти-лаг, тонны возможностей. Заходи в самом стабильном релизе!</p>
+            </div>
+            <!-- Лаунчер -->
+            <div class="card">
+                <i class="fas fa-download"></i>
+                <h3>Свой лаунчер</h3>
+                <p>Быстрый и удобный лаунчер с автоустановкой модов. Скачивай и играй в 1 клик без лишних телодвижений.</p>
+                <a href="#" class="btn"><i class="fas fa-rocket"></i> Скачать лаунчер</a>
+            </div>
+            <!-- GitHub -->
+            <div class="card">
+                <i class="fab fa-github"></i>
+                <h3>GitHub</h3>
+                <p>Открытый код, плагины, конфиги. Всё на нашем GitHub. Форкай, пулл реквести, исследуй!</p>
+                <a href="#" class="btn"><i class="fab fa-github"></i> Перейти на GitHub</a>
+            </div>
+        </div>
+
+        <!-- донат -->
+        <div class="donate-highlight">
+            <i class="fas fa-gem"></i>
+            <h3>ДОНАТ</h3>
+            <p style="font-size: 1.4rem; max-width: 700px; margin: 20px auto;">Привилегии, косметика, ключи и многое другое. Поддержи сервер и получи плюшки!</p>
+            <a href="#" class="btn" style="background: gold; color: #2f2f2f; font-size: 2rem; padding: 15px 50px; box-shadow: 0 8px 0 #b57c1f;"><i class="fas fa-star"></i> Купить донат</a>
+        </div>
+
+        <!-- GitHub cводка (детальнее) -->
+        <div class="github-block">
+            <i class="fab fa-github fa-3x"></i>
+            <div>
+                <a href="#"><i class="fas fa-book"></i> github.com/mineworld/server</a>
+                <p style="margin-top: 10px;">⭐ 247 звезд · форки · issues · wiki с плагинами</p>
+            </div>
+            <i class="fas fa-code-branch fa-3x"></i>
+        </div>
+
+        <!-- дополнительный блок с версией и лаунчером -->
+        <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin: 30px 0;">
+            <div style="background: #1f3f2f; border-radius: 60px; padding: 15px 30px; border: 2px solid #8fbc8f;">
+                <i class="fas fa-check-circle" style="color:#9bff9b;"></i> Версия 1.16.5 — идеальный баланс
+            </div>
+            <div style="background: #1f3f2f; border-radius: 60px; padding: 15px 30px; border: 2px solid #8fbc8f;">
+                <i class="fas fa-check-circle" style="color:#9bff9b;"></i> Свой лаунчер с автоустановкой
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 MineWorld · Лучший сервер 1.16.5 · <i class="fas fa-heart" style="color:#ff6b6b;"></i> Заходи, у нас уютно</p>
+            <p style="font-size: 1rem;">🚀 play.mineworld.ru · Версия 1.16.5 · GitHub сводка и донат доступны</p>
+        </div>
+    </footer>
+
+    <script>
+        function copyIP() {
+            navigator.clipboard.writeText("play.mineworld.ru");
+            alert("IP скопирован: play.mineworld.ru");
+        }
+    </script>
+</body>
+</html>
